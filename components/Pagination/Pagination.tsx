@@ -2,44 +2,46 @@
 
 import type { ComponentType } from 'react';
 import ReactPaginateModule from 'react-paginate';
+import type { ReactPaginateProps } from 'react-paginate';
 import css from './Pagination.module.css';
 
-interface ReactPaginateProps {
-  pageCount: number;
-  forcePage?: number;
-  onPageChange?: (event: { selected: number }) => void;
-  containerClassName?: string;
-  activeClassName?: string;
-  previousLabel?: string;
-  nextLabel?: string;
-}
-
-const ReactPaginate = (
-  ReactPaginateModule as unknown as {
-    default?: ComponentType<ReactPaginateProps>;
-  }
-).default ?? (ReactPaginateModule as ComponentType<ReactPaginateProps>);
+const ReactPaginate =
+  (
+    ReactPaginateModule as unknown as {
+      default?: ComponentType<ReactPaginateProps>;
+    }
+  ).default ?? (ReactPaginateModule as unknown as ComponentType<ReactPaginateProps>);
 
 interface PaginationProps {
-  pageCount: number;
   currentPage: number;
-  onPageChange: (page: number) => void;
+  totalPages: number;
+  setPage: (page: number) => void;
+}
+
+interface PageChangeEvent {
+  selected: number;
 }
 
 export default function Pagination({
-  pageCount,
   currentPage,
-  onPageChange,
+  totalPages,
+  setPage,
 }: PaginationProps) {
+  const handlePageChange = (event: PageChangeEvent) => {
+    setPage(event.selected + 1);
+  };
+
   return (
     <ReactPaginate
-      pageCount={pageCount}
+      pageCount={totalPages}
       forcePage={currentPage - 1}
-      onPageChange={(event) => onPageChange(event.selected + 1)}
+      onPageChange={handlePageChange}
       containerClassName={css.pagination}
       activeClassName={css.active}
-      previousLabel="<"
-      nextLabel=">"
+      pageClassName={css.page}
+      previousLabel="Prev"
+      nextLabel="Next"
+      breakLabel="..."
     />
   );
 }

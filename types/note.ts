@@ -1,10 +1,24 @@
-export type NoteTag = 'Todo' | 'Work' | 'Personal' | 'Meeting' | 'Shopping';
+export type Tag =
+  | "Work"
+  | "Personal"
+  | "Meeting"
+  | "Shopping"
+  | "Todo";
 
 export interface Note {
   id: string;
   title: string;
   content: string;
-  tag: NoteTag;
   createdAt: string;
   updatedAt: string;
+  tag: Tag;
 }
+
+
+export interface CreateNoteDto {
+  title: string;
+  content: string;
+  tag: Tag;
+}
+
+

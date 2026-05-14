@@ -1,55 +1,79 @@
-import axios, { type AxiosResponse } from 'axios';
-import type { Note, NoteTag } from '@/types/note';
+import axios from "axios";
+import type { AxiosResponse } from "axios";
+import type { Note, CreateNoteDto } from "@/types/note";
 
-const api = axios.create({
-  baseURL: 'https://notehub-public.goit.study/api',
-  headers: {
-    Authorization: `Bearer ${process.env.NEXT_PUBLIC_NOTEHUB_TOKEN}`,
-  },
-});
 
-export interface FetchNotesParams {
-  page: number;
-  perPage: number;
-  search?: string;
-}
 
-export interface FetchNotesResponse {
+export interface NotesResponse {
   notes: Note[];
   totalPages: number;
 }
 
-export interface CreateNotePayload {
-  title: string;
-  content: string;
-  tag: NoteTag;
-}
+export interface ApiError {
+  message: string;
+  error?: string; }
 
-export const fetchNotes = async ({
-  page,
-  perPage,
-  search = '',
-}: FetchNotesParams): Promise<FetchNotesResponse> => {
-  const response: AxiosResponse<FetchNotesResponse> = await api.get('/notes', {
-    params: { page, perPage, search },
-  });
+
+const token = process.env.NEXT_PUBLIC_NOTEHUB_TOKEN;
+
+const authHeader = {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+};
+
+// GET notes
+export const fetchNotes = async (params: {
+  search?: string;
+  tag?: string;
+  page?: number;
+  perPage?: number;
+  sortBy?: "created" | "updated";
+}): Promise<NotesResponse> => {
+  const response: AxiosResponse<NotesResponse> = await axios.get(
+    "/notes",
+    {
+      params,
+      ...authHeader,
+    }
+  );
 
   return response.data;
 };
 
-export const fetchNoteById = async (id: string): Promise<Note> => {
-  const response: AxiosResponse<Note> = await api.get(`/notes/${id}`);
-  return response.data;
-};
-
+// CREATE note
 export const createNote = async (
-  payload: CreateNotePayload
+  data: CreateNoteDto
 ): Promise<Note> => {
-  const response: AxiosResponse<Note> = await api.post('/notes', payload);
+  const response: AxiosResponse<Note> = await axios.post(
+    "/notes",
+    data,
+    authHeader
+  );
+
   return response.data;
 };
 
-export const deleteNote = async (id: string): Promise<Note> => {
-  const response: AxiosResponse<Note> = await api.delete(`/notes/${id}`);
+// DELETE note
+export const deleteNote = async (
+  id: string
+): Promise<Note> => {
+  const response: AxiosResponse<Note> = await axios.delete(
+    `/notes/${id}`,
+    authHeader
+  );
+
+  return response.data;
+};
+
+//oтримання деталей однієї нотатки за її ідентифікатором.
+export const fetchNoteById = async (
+  id: string
+): Promise<Note> => {
+  const response: AxiosResponse<Note> = await axios.get(
+    `/notes/${id}`,
+    authHeader
+  );
+
   return response.data;
 };

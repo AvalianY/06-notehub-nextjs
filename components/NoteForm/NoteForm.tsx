@@ -1,38 +1,33 @@
-'use client';
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import * as Yup from "yup";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import css from "./NoteForm.module.css";
 
-import { ErrorMessage, Field, Form, Formik, type FormikHelpers } from 'formik';
-import * as Yup from 'yup';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createNote } from '@/lib/api';
-import type { NoteTag } from '@/types/note';
-import css from './NoteForm.module.css';
+import { createNote } from "@/lib/api";
+import type { CreateNoteDto, Tag } from "@/types/note";
+
+const validationSchema = Yup.object({
+  title: Yup.string()
+    .min(3, "Min 3 characters")
+    .max(50, "Max 50 characters")
+    .required("Required"),
+
+  content: Yup.string().max(500, "Max 500 characters"),
+
+  tag: Yup.string()
+    .oneOf(["Todo", "Work", "Personal", "Meeting", "Shopping"])
+    .required("Required"),
+});
+
+interface FormValues {
+  title: string;
+  content: string;
+  tag: Tag;
+}
 
 interface NoteFormProps {
   onClose: () => void;
 }
-
-interface NoteFormValues {
-  title: string;
-  content: string;
-  tag: NoteTag;
-}
-
-const initialValues: NoteFormValues = {
-  title: '',
-  content: '',
-  tag: 'Todo',
-};
-
-const validationSchema = Yup.object({
-  title: Yup.string()
-    .min(3, 'Minimum 3 characters')
-    .max(50, 'Maximum 50 characters')
-    .required('Title is required'),
-  content: Yup.string().max(500, 'Maximum 500 characters'),
-  tag: Yup.string()
-    .oneOf(['Todo', 'Work', 'Personal', 'Meeting', 'Shopping'])
-    .required('Tag is required'),
-});
 
 export default function NoteForm({ onClose }: NoteFormProps) {
   const queryClient = useQueryClient();
@@ -40,30 +35,29 @@ export default function NoteForm({ onClose }: NoteFormProps) {
   const mutation = useMutation({
     mutationFn: createNote,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
       onClose();
     },
   });
 
-  const handleSubmit = (
-    values: NoteFormValues,
-    actions: FormikHelpers<NoteFormValues>
-  ) => {
-    mutation.mutate(values);
-    actions.setSubmitting(false);
-  };
-
   return (
-    <Formik
-      initialValues={initialValues}
+    <Formik<FormValues>
+      initialValues={{
+        title: "",
+        content: "",
+        tag: "Todo",
+      }}
       validationSchema={validationSchema}
-      onSubmit={handleSubmit}
+      onSubmit={(values, actions) => {
+        mutation.mutate(values as CreateNoteDto);
+        actions.resetForm();
+      }}
     >
       {({ isSubmitting }) => (
         <Form className={css.form}>
           <div className={css.formGroup}>
             <label htmlFor="title">Title</label>
-            <Field id="title" type="text" name="title" className={css.input} />
+            <Field id="title" name="title" className={css.input} />
             <ErrorMessage name="title" component="span" className={css.error} />
           </div>
 
@@ -76,11 +70,7 @@ export default function NoteForm({ onClose }: NoteFormProps) {
               rows={8}
               className={css.textarea}
             />
-            <ErrorMessage
-              name="content"
-              component="span"
-              className={css.error}
-            />
+            <ErrorMessage name="content" component="span" className={css.error} />
           </div>
 
           <div className={css.formGroup}>
@@ -98,11 +88,12 @@ export default function NoteForm({ onClose }: NoteFormProps) {
           <div className={css.actions}>
             <button
               type="button"
-              className={css.cancelButton}
               onClick={onClose}
+              className={css.cancelButton}
             >
               Cancel
             </button>
+
             <button
               type="submit"
               className={css.submitButton}

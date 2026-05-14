@@ -1,9 +1,16 @@
+// app/notes/error.tsx
+
 'use client';
 
-interface NotesErrorProps {
+type Props = {
   error: Error;
+  reset: () => void;
+};
+
+const Error = ({ error, reset }: Props) => {
+  return (
+    <p>Could not fetch the list of notes. {error.message}</p>
+  );
 }
 
-export default function NotesError({ error }: NotesErrorProps) {
-  return <p>Could not fetch the list of notes. {error.message}</p>;
-}
+export default Error;
